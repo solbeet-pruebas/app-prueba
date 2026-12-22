@@ -1,0 +1,23 @@
+name: release
+
+on:
+  push:
+    branches: [prueba/c9-release]
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    uses: solbeet/workflows/.github/workflows/release-desde-changelog.yml@6f2cddb9127fcf3606a5cc03e39befc87a933785
+    permissions:
+      contents: write
+      packages: write
+    with:
+      imagenes: |
+        [
+          {"imagen": "app-prueba-c9-api", "contexto": "prueba-c9/api"},
+          {"imagen": "app-prueba-c9-web", "contexto": "prueba-c9/web"}
+        ]
+      changelog: prueba-c9/CHANGELOG.md
+      pyproject: prueba-c9/pyproject.toml
