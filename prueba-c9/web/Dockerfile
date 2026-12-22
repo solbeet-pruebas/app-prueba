@@ -1,2 +1,2 @@
 FROM scratch
-COPY no-existe /x
+COPY Dockerfile /Dockerfile
