@@ -1,15 +1,14 @@
 # Prueba en vivo de solbeet/workflows#34. Vive solo en esta rama y no se mergea.
-# Un push a una rama nueva dispara push y create sobre el mismo commit: la segunda
+# Reabrir el PR dispara otra corrida sobre el mismo commit: la segunda
 # corrida cancela a la primera.
 name: prueba-gate
 on:
-  push:
-    branches: [prueba/v25-gate]
-  create:
+  pull_request:
+    types: [opened, reopened]
 permissions:
   contents: read
 concurrency:
-  group: prueba-gate-${{ github.ref }}
+  group: prueba-gate-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 jobs:
   trabajo:
