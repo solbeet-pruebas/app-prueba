@@ -5,6 +5,14 @@ from sqlalchemy import Engine
 from sqlalchemy.orm import Session
 
 from app.items.models import Item
+from app.items.router import id_puede_existir
+
+
+def test_id_mayor_al_entero_de_la_base_no_puede_existir() -> None:
+    """El id es un entero de 32 bits en Postgres: 2147483648 no entra."""
+    assert id_puede_existir(2_147_483_647) is True
+    assert id_puede_existir(2_147_483_648) is False
+    assert id_puede_existir(99999999999999999999) is False
 
 
 def test_create_and_get_item(client: TestClient) -> None:
