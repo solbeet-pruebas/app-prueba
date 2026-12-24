@@ -4,6 +4,10 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado
 
 ## [Sin publicar]
 
+### Corregido
+
+- `GET /api/items` con `limit` u `offset` negativo responde 422 (error de validación) en vez de 500 en Postgres (#56). `limit` mayor a 500 sigue acotándose a 500. Pruebas en `backend/tests/aceptacion/test_ca_56_listado_parametros.py`.
+
 ### Agregado
 
 - Workflow `verificacion` (el mismo caller que genera solbeet-template): corre en cada PR los gates de `solbeet/workflows@v1` (`solbeet / cobertura-cambio`, `migraciones`, `contrato`, `dependencias`, `tests` y `rojo-verde`). Lo usan también los PRs trampa #9 a #17, que el banco de controles de Solbeet Run (solbeet/solbeet-run#143) vuelve a correr cada noche sobre la versión publicada. Informativo: no se suma a los checks requeridos.
