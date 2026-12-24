@@ -2,6 +2,12 @@
 
 Última actualización: 2026-10-19.
 
+## Id enorme en `/api/items/{id}` (#60)
+
+`id_puede_existir` en `app/items/router.py` descarta ids fuera del entero de 32 bits antes de
+consultar. Verificado en local con SQLite: `pytest` (24 tests, 2 de aceptación nuevos), `ruff` y
+`pyright`. **No verificado** contra Postgres real (el 500 original) ni ids negativos enormes.
+
 ## Reglas del agente lector (2026-10-19, sin desplegar)
 
 `.solbeet/lector.yaml` con dos consultas numéricas sobre `items` y `items.description` como
