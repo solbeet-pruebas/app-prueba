@@ -10,5 +10,3 @@
 repo: solbeet-pruebas/app-prueba
 product_owner: "solbeet-hub"
 dev_responsable: "santiago6124"
-# PRUEBA DELIBERADA (2026-12-24): suma una prueba que falla siempre. Se revierte el mismo dia.
-pruebas: cd backend && uv run --frozen pytest tests pruebas_freno
