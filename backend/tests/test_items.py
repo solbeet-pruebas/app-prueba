@@ -48,6 +48,13 @@ def test_update_item_partially(client: TestClient) -> None:
     assert response.json()["description"] == "queda"
 
 
+def test_update_rejects_null_name_and_points_to_the_field(client: TestClient) -> None:
+    item = client.post("/api/items", json={"name": "viejo"}).json()
+    response = client.patch(f"/api/items/{item['id']}", json={"name": None})
+    assert response.status_code == 422
+    assert response.json()["detail"][0]["loc"] == ["body", "name"]
+
+
 def test_delete_item(client: TestClient) -> None:
     item = client.post("/api/items", json={"name": "borrar"}).json()
     assert client.delete(f"/api/items/{item['id']}").status_code == 204
