@@ -5,7 +5,6 @@ from sqlalchemy import Engine
 from sqlalchemy.orm import Session
 
 from app.items.models import Item
-
 from app.items.router import id_puede_existir
 
 
