@@ -2,7 +2,7 @@
 
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
 class ItemCreate(BaseModel):
@@ -17,6 +17,14 @@ class ItemUpdate(BaseModel):
 
     name: str | None = Field(default=None, min_length=1, max_length=200)
     description: str | None = None
+
+    @field_validator("name")
+    @classmethod
+    def _name_no_puede_ser_null(cls, value: str | None) -> str:
+        """`name` puede omitirse, pero si se envía no puede ser null: la columna es NOT NULL."""
+        if value is None:
+            raise ValueError("name no puede ser null")
+        return value
 
 
 class ItemRead(BaseModel):
