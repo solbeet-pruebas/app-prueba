@@ -7,6 +7,7 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado
 ### Corregido
 
 - `GET`, `PATCH` y `DELETE` de `/api/items/{id}` responden 404 (en vez de 500) cuando el id no entra en el entero de 32 bits de la base, por ejemplo `99999999999999999999` (#60). Pruebas en `backend/tests/aceptacion/test_ca_60_id_enorme.py`.
+- `GET /api/items` con `limit` u `offset` negativo responde 422 (error de validación) en vez de 500 en Postgres (#56). `limit` mayor a 500 sigue acotándose a 500. Pruebas en `backend/tests/aceptacion/test_ca_56_listado_parametros.py`.
 
 ### Agregado
 
