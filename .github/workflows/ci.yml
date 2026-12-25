@@ -20,7 +20,7 @@ concurrency:
 
 jobs:
   ci:
-    uses: solbeet/workflows/.github/workflows/python-react.yml@v1
+    uses: solbeet/workflows/.github/workflows/python-react.yml@v1.11.0
     with:
       backend-dir: "backend"
       # Vacío = sin frontend: el job `frontend` se saltea. Se pasa siempre porque el

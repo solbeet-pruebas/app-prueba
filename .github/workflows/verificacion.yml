@@ -37,7 +37,7 @@ permissions:
 jobs:
   gates:
     name: solbeet
-    uses: solbeet/workflows/.github/workflows/gates.yml@v1
+    uses: solbeet/workflows/.github/workflows/gates.yml@v1.11.0
     with:
       # Dónde corre: runners de GitHub (el repo es público, no se cobran).
       runner: ubuntu-latest
@@ -47,12 +47,12 @@ jobs:
       contract-factory: true
   guardia:
     name: solbeet
-    uses: solbeet/workflows/.github/workflows/guardia-tests.yml@v1
+    uses: solbeet/workflows/.github/workflows/guardia-tests.yml@v1.11.0
     with:
       runner: ubuntu-latest
   rojo-verde:
     name: solbeet
-    uses: solbeet/workflows/.github/workflows/rojo-verde.yml@v1
+    uses: solbeet/workflows/.github/workflows/rojo-verde.yml@v1.11.0
     with:
       runner: ubuntu-latest
       backend-dir: "backend"
