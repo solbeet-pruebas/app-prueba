@@ -38,7 +38,7 @@ def list_items(
 
     Un `limit` u `offset` negativo responde 422 (validación) en vez de fallar en la base.
     """
-    stmt = select(Item).order_by(Item.id).limit(min(limit, 500)).offset(offset)
+    stmt = select(Item).order_by(Item.id.desc()).limit(min(limit, 500)).offset(offset)
     return list(session.scalars(stmt))
 
 
