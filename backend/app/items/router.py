@@ -1,6 +1,8 @@
 """CRUD de ejemplo. Copiar este módulo como patrón para recursos nuevos."""
 
-from fastapi import APIRouter, HTTPException, status
+from typing import Annotated
+
+from fastapi import APIRouter, HTTPException, Query, status
 from sqlalchemy import select
 
 from app.db import SessionDep
@@ -10,17 +12,32 @@ from app.items.schemas import ItemCreate, ItemRead, ItemUpdate
 router = APIRouter(prefix="/api/items", tags=["items"])
 
 
+ID_MAXIMO = 2_147_483_647  # `items.id` es un Integer de 32 bits en Postgres
+
+
+def id_puede_existir(item_id: int) -> bool:
+    """Dice si el id entra en la columna; si no entra, la base falla en vez de no encontrarlo."""
+    return item_id <= ID_MAXIMO
+
+
 def _get_or_404(session: SessionDep, item_id: int) -> Item:
-    """Busca el item o responde 404."""
-    item = session.get(Item, item_id)
+    """Busca el item o responde 404 (también si el id es tan grande que no puede existir)."""
+    item = session.get(Item, item_id) if id_puede_existir(item_id) else None
     if item is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Item no encontrado")
     return item
 
 
 @router.get("", response_model=list[ItemRead])
-def list_items(session: SessionDep, limit: int = 100, offset: int = 0) -> list[Item]:
-    """Lista items ordenados por id. `limit` se acota a 500 para no traer tablas enteras."""
+def list_items(
+    session: SessionDep,
+    limit: Annotated[int, Query(ge=0)] = 100,
+    offset: Annotated[int, Query(ge=0)] = 0,
+) -> list[Item]:
+    """Lista items ordenados por id. `limit` se acota a 500 para no traer tablas enteras.
+
+    Un `limit` u `offset` negativo responde 422 (validación) en vez de fallar en la base.
+    """
     stmt = select(Item).order_by(Item.id).limit(min(limit, 500)).offset(offset)
     return list(session.scalars(stmt))
 
