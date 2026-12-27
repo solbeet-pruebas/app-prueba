@@ -95,7 +95,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: gates-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}-${{ inputs.backend-dir }}
+  group: forzado-pr-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}-${{ inputs.backend-dir }}
   cancel-in-progress: true
 
 env:
