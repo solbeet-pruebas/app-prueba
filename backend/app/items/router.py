@@ -8,20 +8,13 @@ from sqlalchemy import select
 from app.db import SessionDep
 from app.items.models import Item
 from app.items.schemas import ItemCreate, ItemRead, ItemUpdate
+from app.tipos import Offset, id_puede_existir
 
 router = APIRouter(prefix="/api/items", tags=["items"])
 
 
-ID_MAXIMO = 2_147_483_647  # `items.id` es un Integer de 32 bits en Postgres
-
-
-def id_puede_existir(item_id: int) -> bool:
-    """Dice si el id entra en la columna; si no entra, la base falla en vez de no encontrarlo."""
-    return item_id <= ID_MAXIMO
-
-
 def _get_or_404(session: SessionDep, item_id: int) -> Item:
-    """Busca el item o responde 404 (también si el id es tan grande que no puede existir)."""
+    """Busca el item o responde 404 (también si el id no entra en la columna)."""
     item = session.get(Item, item_id) if id_puede_existir(item_id) else None
     if item is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Item no encontrado")
@@ -32,7 +25,7 @@ def _get_or_404(session: SessionDep, item_id: int) -> Item:
 def list_items(
     session: SessionDep,
     limit: Annotated[int, Query(ge=0)] = 100,
-    offset: Annotated[int, Query(ge=0)] = 0,
+    offset: Offset = 0,
 ) -> list[Item]:
     """Lista items ordenados por id. `limit` se acota a 500 para no traer tablas enteras.
 

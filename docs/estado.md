@@ -1,12 +1,21 @@
 # Estado · App de prueba
 
-Última actualización: 2026-12-24.
+Última actualización: 2026-12-27.
+
+## Valores que no entran en la base (#65, #66, #67)
+
+`app/tipos.py` define una vez los límites de Postgres: `id_puede_existir` (404), `Offset` y
+`Texto` (422). Un recurso nuevo usa esos tipos. Verificado en local con SQLite, Postgres 17
+y Schemathesis (11 corridas, 29.268 casos, ningún 500).
+**Pendiente:** un cuerpo JSON con `NaN`, `Infinity` o un sustituto Unicode suelto (`"\ud800"`)
+sigue dando 500: la validación lo rechaza, pero la respuesta 422 repite el valor y no se puede
+convertir a JSON. No llega a la base.
 
 ## Id enorme en `/api/items/{id}` (#60)
 
-`id_puede_existir` en `app/items/router.py` descarta ids fuera del entero de 32 bits antes de
+`id_puede_existir` (hoy en `app/tipos.py`) descarta ids fuera del entero de 32 bits antes de
 consultar. Verificado en local con SQLite: `pytest` (24 tests, 2 de aceptación nuevos), `ruff` y
-`pyright`. **No verificado** contra Postgres real (el 500 original) ni ids negativos enormes.
+`pyright`. Los ids negativos se resolvieron en #65.
 
 ## Reglas del agente lector (2026-10-19, en uso)
 
