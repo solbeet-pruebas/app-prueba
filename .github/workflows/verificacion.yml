@@ -37,7 +37,7 @@ permissions:
 jobs:
   gates:
     name: solbeet
-    uses: solbeet/workflows/.github/workflows/gates.yml@v1
+    uses: solbeet/workflows/.github/workflows/gates.yml@4ac05bffac6e4b86dc665c6480121b7283049d7f
     with:
       # Dónde corre: runners de GitHub (el repo es público, no se cobran).
       runner: ubuntu-latest
