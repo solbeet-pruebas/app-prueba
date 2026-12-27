@@ -37,7 +37,7 @@ permissions:
 jobs:
   gates:
     name: solbeet
-    uses: solbeet/workflows/.github/workflows/gates.yml@v1
+    uses: solbeet/workflows/.github/workflows/gates.yml@4ac05bffac6e4b86dc665c6480121b7283049d7f
     with:
       # Dónde corre: runners de GitHub (el repo es público, no se cobran).
       runner: ubuntu-latest
@@ -56,3 +56,11 @@ jobs:
     with:
       runner: ubuntu-latest
       backend-dir: "backend"
+  forzado-pr:
+    name: forzado-pr
+    uses: ./.github/workflows/forzado-pr.yml
+    with:
+      runner: ubuntu-latest
+      backend-dir: "backend"
+      contract-app: "app.main:create_app"
+      contract-factory: true
