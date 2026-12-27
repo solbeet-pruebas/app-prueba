@@ -1,18 +1,31 @@
 # Estado · App de prueba
 
-Última actualización: 2026-10-19.
+Última actualización: 2026-12-27.
 
-## Reglas del agente lector (2026-10-19, sin desplegar)
+## Valores que no entran en la base (#65, #66, #67)
+
+`app/tipos.py` define una vez los límites de Postgres: `id_puede_existir` (404), `Offset` y
+`Texto` (422). Un recurso nuevo usa esos tipos. Verificado en local con SQLite, Postgres 17
+y Schemathesis (11 corridas, 29.268 casos, ningún 500).
+**Pendiente:** un cuerpo JSON con `NaN`, `Infinity` o un sustituto Unicode suelto (`"\ud800"`)
+sigue dando 500: la validación lo rechaza, pero la respuesta 422 repite el valor y no se puede
+convertir a JSON. No llega a la base.
+
+## Id enorme en `/api/items/{id}` (#60)
+
+`id_puede_existir` (hoy en `app/tipos.py`) descarta ids fuera del entero de 32 bits antes de
+consultar. Verificado en local con SQLite: `pytest` (24 tests, 2 de aceptación nuevos), `ruff` y
+`pyright`. Los ids negativos se resolvieron en #65.
+
+## Reglas del agente lector (2026-10-19, en uso)
 
 `.solbeet/lector.yaml` con dos consultas numéricas sobre `items` y `items.description` como
 sensible. Probado en local contra Postgres 17.6 con las migraciones de esta app, el usuario
 `solbeet_lector` y el script de vistas del chart `app` de solbeet-bootstrap, corriendo el trabajo
 `lector` del runner de solbeet-run (solbeet/solbeet-run#89): con dos items no avisa; con 63 items
 en la última hora y uno sin nombre avisa las dos (confianza media y alta); `items.description`
-enmascarada, sin escritura ni lectura directa. **No verificado** en el servidor de prueba: falta
-el usuario de lectura en el GitOps (`readonlyRole`, con `sensitiveColumns: [items.description]`),
-la URL en el runner de B y `lector` prendido en la plataforma (pasos en `docs/estado.md` de
-solbeet-run).
+enmascarada, sin escritura ni lectura directa. **Verificado** en el servidor de
+prueba el 2026-12-23: el trabajo `lector` corre cada 15 minutos, termina y avisa un hallazgo.
 
 ## Autoprueba por cambio (2026-10-16)
 

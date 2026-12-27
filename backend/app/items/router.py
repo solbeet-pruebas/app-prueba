@@ -1,26 +1,36 @@
 """CRUD de ejemplo. Copiar este módulo como patrón para recursos nuevos."""
 
-from fastapi import APIRouter, HTTPException, status
+from typing import Annotated
+
+from fastapi import APIRouter, HTTPException, Query, status
 from sqlalchemy import select
 
 from app.db import SessionDep
 from app.items.models import Item
 from app.items.schemas import ItemCreate, ItemRead, ItemUpdate
+from app.tipos import Offset, id_puede_existir
 
 router = APIRouter(prefix="/api/items", tags=["items"])
 
 
 def _get_or_404(session: SessionDep, item_id: int) -> Item:
-    """Busca el item o responde 404."""
-    item = session.get(Item, item_id)
+    """Busca el item o responde 404 (también si el id no entra en la columna)."""
+    item = session.get(Item, item_id) if id_puede_existir(item_id) else None
     if item is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Item no encontrado")
     return item
 
 
 @router.get("", response_model=list[ItemRead])
-def list_items(session: SessionDep, limit: int = 100, offset: int = 0) -> list[Item]:
-    """Lista items ordenados por id. `limit` se acota a 500 para no traer tablas enteras."""
+def list_items(
+    session: SessionDep,
+    limit: Annotated[int, Query(ge=0)] = 100,
+    offset: Offset = 0,
+) -> list[Item]:
+    """Lista items ordenados por id. `limit` se acota a 500 para no traer tablas enteras.
+
+    Un `limit` u `offset` negativo responde 422 (validación) en vez de fallar en la base.
+    """
     stmt = select(Item).order_by(Item.id).limit(min(limit, 500)).offset(offset)
     return list(session.scalars(stmt))
 
