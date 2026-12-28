@@ -11,6 +11,7 @@ from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request, Response
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import Engine
 
@@ -19,6 +20,7 @@ from app.api.health import router as health_router
 from app.api.version import router as version_router
 from app.config import Settings, get_settings
 from app.db import build_engine, build_session_factory
+from app.errores import responder_error_de_validacion
 from app.items.router import router as items_router
 from app.logging_config import configure_logging
 from app.observability import init_otel
@@ -80,6 +82,7 @@ def create_app(settings: Settings | None = None, engine: Engine | None = None) -
         )
         return response
 
+    app.add_exception_handler(RequestValidationError, responder_error_de_validacion)
     app.include_router(health_router)
     app.include_router(items_router)
     app.include_router(version_router)

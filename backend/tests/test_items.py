@@ -15,6 +15,21 @@ def test_id_mayor_al_entero_de_la_base_no_puede_existir() -> None:
     assert id_puede_existir(99999999999999999999) is False
 
 
+def test_error_de_validacion_repite_el_valor_recibido(client: TestClient) -> None:
+    """El 422 conserva el formato de FastAPI; lo que no se puede escribir va como texto."""
+    normal = client.post("/api/items", json={"name": ["ñandú", 1.5, None]})
+    assert normal.status_code == 422
+    assert normal.json()["detail"][0]["input"] == ["ñandú", 1.5, None]
+
+    raro = client.post(
+        "/api/items",
+        content=r'{"name": {"a\ud800": [NaN, -Infinity]}}',
+        headers={"content-type": "application/json"},
+    )
+    assert raro.status_code == 422
+    assert raro.json()["detail"][0]["input"] == {r"a\ud800": ["nan", "-inf"]}
+
+
 def test_create_and_get_item(client: TestClient) -> None:
     created = client.post("/api/items", json={"name": "Primero", "description": "desc"})
     assert created.status_code == 201
