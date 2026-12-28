@@ -6,6 +6,7 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado
 
 ### Corregido
 
+- Un cuerpo JSON con `NaN`, `Infinity` o un sustituto Unicode suelto (`"\ud800"`) responde 422 en vez de 500 (#77). La validación ya lo rechazaba; fallaba escribir el error, que repite el valor recibido. Ahora ese valor va como texto. Vale para toda la API (`backend/app/errores.py`).
 - Valores que Postgres no acepta ya no dan 500 (#65, #66, #67; #46, #68 y #69 son las mismas fallas). Los límites están en un solo lugar, `backend/app/tipos.py`, por tipo de dato:
   - `/api/items/{id}` con un id que no entra en el entero de 32 bits, también negativo, responde 404 en `GET`, `PATCH` y `DELETE`.
   - `GET /api/items` con un `offset` mayor a 9223372036854775807 responde 422. `limit` no cambia: se sigue acotando a 500.

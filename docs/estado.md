@@ -1,15 +1,18 @@
 # Estado · App de prueba
 
-Última actualización: 2026-12-27.
+Última actualización: 2026-12-28.
 
 ## Valores que no entran en la base (#65, #66, #67)
 
 `app/tipos.py` define una vez los límites de Postgres: `id_puede_existir` (404), `Offset` y
 `Texto` (422). Un recurso nuevo usa esos tipos. Verificado en local con SQLite, Postgres 17
 y Schemathesis (11 corridas, 29.268 casos, ningún 500).
-**Pendiente:** un cuerpo JSON con `NaN`, `Infinity` o un sustituto Unicode suelto (`"\ud800"`)
-sigue dando 500: la validación lo rechaza, pero la respuesta 422 repite el valor y no se puede
-convertir a JSON. No llega a la base.
+
+## Valores que no se pueden repetir en la respuesta (#77)
+
+`app/errores.py` arma el 422 de toda la API: un cuerpo JSON con `NaN`, `Infinity` o un sustituto
+Unicode suelto (`"\ud800"`) responde 422 y no 500. Verificado en local con SQLite.
+**Falta:** que la exploración nocturna de staging repita el caso y termine bien.
 
 ## Id enorme en `/api/items/{id}` (#60)
 
