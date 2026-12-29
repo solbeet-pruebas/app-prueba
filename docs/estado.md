@@ -1,11 +1,11 @@
 # Estado · App de prueba
 
-Última actualización: 2026-12-28.
+Última actualización: 2026-12-29.
 
 ## Valores que no entran en la base (#65, #66, #67)
 
 `app/tipos.py` define una vez los límites de Postgres: `id_puede_existir` (404), `Offset` y
-`Texto` (422). Un recurso nuevo usa esos tipos. Verificado en local con SQLite, Postgres 17
+`Texto` (422). `TextoVisible` pide además un carácter que no sea un blanco (#79). Un recurso nuevo usa esos tipos. Verificado en local con SQLite, Postgres 17
 y Schemathesis (11 corridas, 29.268 casos, ningún 500).
 
 ## Valores que no se pueden repetir en la respuesta (#77)

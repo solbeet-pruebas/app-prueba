@@ -28,3 +28,7 @@ Offset = Annotated[int, Query(ge=0, le=OFFSET_MAXIMO)]
 
 # Texto que se guarda en la base: Postgres no admite el carácter NUL. Responde 422.
 Texto = Annotated[str, Field(pattern=r"^[^\x00]*$")]
+
+# Igual que `Texto`, con al menos un carácter que no sea un blanco: para nombres y títulos.
+# No recorta: lo que se acepta se guarda como llegó.
+TextoVisible = Annotated[str, Field(pattern=r"^[^\x00]*[^\s\x00][^\x00]*$")]
