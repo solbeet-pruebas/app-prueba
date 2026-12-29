@@ -4,20 +4,20 @@ from datetime import datetime
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from app.tipos import Texto
+from app.tipos import Texto, TextoVisible
 
 
 class ItemCreate(BaseModel):
     """Cuerpo de POST /api/items."""
 
-    name: Texto = Field(min_length=1, max_length=200)
+    name: TextoVisible = Field(min_length=1, max_length=200)
     description: Texto | None = None
 
 
 class ItemUpdate(BaseModel):
     """Cuerpo de PATCH /api/items/{id}: solo se aplican los campos enviados."""
 
-    name: Texto | None = Field(default=None, min_length=1, max_length=200)
+    name: TextoVisible | None = Field(default=None, min_length=1, max_length=200)
     description: Texto | None = None
 
     @field_validator("name")
