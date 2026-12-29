@@ -41,26 +41,22 @@ def test_ca_79_1_crear_con_un_nombre_en_blanco_responde_422(api: httpx.Client, n
 
 
 @EN_BLANCO
-def test_ca_79_1_editar_con_un_nombre_en_blanco_responde_422_y_no_cambia_el_item(
+def test_ca_79_1_editar_rechaza_solo_el_nombre_en_blanco(
     api: httpx.Client, item: dict, nombre: str
 ) -> None:
     """Dado un item existente, cuando se hace PATCH /api/items/{id} con un nombre formado solo
-    por espacios, entonces responde 422 y el item no cambia."""
+    por espacios, entonces responde 422 y el item no cambia; si además tiene texto, se guarda
+    tal cual llegó."""
     # Dado
     ruta = f"/api/items/{item['id']}"
+    con_texto = f"{nombre}aceptacion-79{nombre}"
     # Cuando
     respuesta = api.patch(ruta, json={"name": nombre})
     # Entonces
     assert respuesta.status_code == 422
     assert api.get(ruta).json() == item
-
-
-def test_ca_79_1_un_nombre_con_espacios_y_texto_se_guarda_igual(api: httpx.Client) -> None:
-    """Dado que la API está corriendo, cuando el nombre tiene espacios y además texto, entonces
-    se crea y se guarda tal cual llegó."""
     # Cuando
-    respuesta = api.post("/api/items", json={"name": "  aceptacion 79\n"})
+    aceptada = api.patch(ruta, json={"name": con_texto})
     # Entonces
-    assert respuesta.status_code == 201
-    api.delete(f"/api/items/{respuesta.json()['id']}")
-    assert respuesta.json()["name"] == "  aceptacion 79\n"
+    assert aceptada.status_code == 200
+    assert api.get(ruta).json()["name"] == con_texto
